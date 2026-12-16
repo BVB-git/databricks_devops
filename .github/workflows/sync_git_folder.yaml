@@ -1,0 +1,32 @@
+name: Sync Git Folder
+
+concurrency: prod_environment
+
+on:
+  push:
+    branches:
+      # Set your base branch name here
+      - main
+
+permissions:
+  # These permissions are required for workload identity federation.
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    name: 'Update git folder'
+    environment: prod
+    env:
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }} # This is the service principal UUID.
+
+    steps:
+      - uses: actions/checkout@v3
+      - uses: databricks/setup-cli@main
+      - name: Update git folder
+        # Set your workspace path and branch name here
+        # How do we externalise the workspace path and branch name? We can use environment variables or GitHub secrets to store these values. For example, we can create a secret called DATABRICKS_WORKSPACE_PATH and another called DATABRICKS_BRANCH_NAME, and then reference them in the workflow like this:
+        run: databricks repos update /Workspace//Users/bharat.bedi@gmail.com/databricks_devops --branch main
